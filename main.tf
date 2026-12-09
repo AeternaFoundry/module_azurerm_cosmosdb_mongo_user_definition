@@ -10,5 +10,15 @@ resource "azurerm_cosmosdb_mongo_user_definition" "cosmosdb_mongo_user_definitio
   password                 = each.value.password != null ? each.value.password : try(data.azurerm_key_vault_secret.password[each.key].value, null)
   username                 = each.value.username
   inherited_role_names     = each.value.inherited_role_names
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
