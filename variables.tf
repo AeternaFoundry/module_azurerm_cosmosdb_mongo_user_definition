@@ -41,6 +41,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cosmosdb_mongo_user_definitions : (
+        (v.password_key_vault_id == null) == (v.password_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both password_key_vault_id and password_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_mongo_user_definitions : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.cosmos_mongo_database_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_mongo_user_definitions : (
         length(v.username) > 0
       )
     ])
@@ -62,6 +78,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
